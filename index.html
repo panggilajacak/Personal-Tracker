@@ -629,9 +629,7 @@
         visibleMenus: { waktu: true, progress: true, habit: true, energy: true, book: true, money: true, workout: true, body: true }
       },
       radio: { stationId: 'iswara', volume: 0.7 },
-      stickyNotes: [
-        { id: 'sn1', text: 'Selamat datang di Personal Tracker! Sticky note ini akan memanjang otomatis ke bawah sesuai isi teks Anda.', color: '#fef08a' }
-      ],
+      stickyNotes: [],
       waktu: {
         activeTab: 'pomodoro',
         pomodoro: { focus: 25, short: 5, long: 15, sessions: 0 },
@@ -640,29 +638,16 @@
         reportPeriod: 'today', // today|week|month|year|custom
         reportFrom: '',
         reportTo: '',
-        activities: [
-          { id: 'act1', name: 'Belajar', emoji: '📚', color: '#4f46e5' },
-          { id: 'act2', name: 'Kerja', emoji: '💻', color: '#0ea5e9' },
-          { id: 'act3', name: 'Olahraga', emoji: '🏋️', color: '#10b981' },
-          { id: 'act4', name: 'Istirahat', emoji: '☕', color: '#f59e0b' },
-          { id: 'act5', name: 'Membaca', emoji: '📖', color: '#8b5cf6' }
-        ],
+        activities: [],
         running: [],
         idleStartedAt: new Date().toISOString(),
         logs: []
       },
-      progress: [
-        { id: 'pr1', type: 'number', title: 'Baca Buku Tahun Ini', start: 0, current: 3, target: 12, unit: 'buku', step: 1, due: '', note: '', subItems: [], checkLogs: [] }
-      ],
-      taskCategories: ['Umum', 'Kerja', 'Pribadi', 'Belajar'],
+      progress: [],
+      taskCategories: ['Umum'],
       taskSort: 'due',
-      tasks: [
-        { id: 'tk1', title: 'Coba fitur Backup JSON / Google Drive di header', category: 'Umum', due: '', repeat: 'none', repeatDays: 1, note: '', starred: true, done: false }
-      ],
-      habits: [
-        { id: 'hb1', name: 'Minum Air 2L', icon: '💧', color: '#0ea5e9', type: 'number', target: 8, unit: 'gelas', freq: 'daily', freqCount: 1, logs: {} },
-        { id: 'hb2', name: 'Olahraga Ringan', icon: '🏃', color: '#10b981', type: 'check', target: 1, unit: 'x', freq: 'weekly_min', freqCount: 3, logs: {} }
-      ],
+      tasks: [],
+      habits: [],
       habitSort: 'manual', // manual|name|streak|score
       energy: [],
       books: [], // detailed fields + logs:[]
