@@ -1587,61 +1587,13 @@
               const run = state.waktu.running.find(r => r.activityId === act.id);
               const elap = run ? Math.floor((Date.now() - new Date(run.startTime).getTime()) / 1000) : 0;
               return `
-                <button class="activity-tile ${run?'running':''}" style="background:${act.color};" onclick="toggleActivityTracking('${act.id}')">
-                  <span class="activity-emoji">${act.emoji}</span>
-                  <span>${escapeHtml(act.name)}</span>
-                  <span class="activity-timer" data-act-timer="${act.id}">${run?'● '+formatDuration(elap):'Mulai'}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="grid grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">📊 Laporan Total per Aktivitas</div>
-              <select class="select" style="width:auto;padding:5px 8px;" onchange="state.waktu.reportPeriod=this.value;saveState();renderCurrentPage();">
-                <option value="today" ${state.waktu.reportPeriod==='today'?'selected':''}>Hari Ini</option>
-                <option value="week" ${state.waktu.reportPeriod==='week'?'selected':''}>Minggu Ini</option>
-                <option value="month" ${state.waktu.reportPeriod==='month'?'selected':''}>Bulan Ini</option>
-                <option value="year" ${state.waktu.reportPeriod==='year'?'selected':''}>Tahun Ini</option>
-                <option value="custom" ${state.waktu.reportPeriod==='custom'?'selected':''}>Custom Periode</option>
-              </select>
-            </div>
-            ${state.waktu.reportPeriod==='custom' ? `
-              <div class="flex gap-2 mb-3 flex-wrap">
-                <input type="date" class="input" style="flex:1;" value="${state.waktu.reportFrom}" onchange="state.waktu.reportFrom=this.value;saveState();renderCurrentPage();" />
-                <input type="date" class="input" style="flex:1;" value="${state.waktu.reportTo}" onchange="state.waktu.reportTo=this.value;saveState();renderCurrentPage();" />
-              </div>
-            ` : ''}
-            ${Object.keys(totals).length === 0 ? '<div class="empty-state">Tidak ada log pada periode ini.</div>' : Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([id, sec]) => {
-              const act = state.waktu.activities.find(a => a.id === id) || { name: 'Waktu Kosong', emoji: '⚪', color: '#64748b' };
-              const pct = Math.round((sec / maxTot) * 100);
-              return `
-                <div class="mb-3">
-                  <div class="flex justify-between text-sm font-bold mb-2"><span>${act.emoji} ${escapeHtml(act.name)}</span><span>${formatDuration(sec)}</span></div>
-                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${act.color};"></div></div>
-                </div>
-              `;
-            }).join('')}
-            <div class="tip-box"><strong>💡 Tips:</strong> ${escapeHtml(tipText)}</div>
-          </div>
-
-          <div class="card">
-            <div class="card-title mb-3">🕒 Riwayat Log Terbaru</div>
-            ${state.waktu.logs.length === 0 ? '<div class="empty-state">Belum ada riwayat.</div>' : state.waktu.logs.slice().reverse().slice(0, 15).map(l => {
-              const act = state.waktu.activities.find(a => a.id === l.activityId) || { name: 'Waktu Kosong', emoji: '⚪', color: '#64748b' };
-              return `
-                <div class="row-item">
-                  <div>
-                    <div class="font-bold">${act.emoji} ${escapeHtml(act.name)} <span class="pill">${formatDuration(l.durationSec)}</span></div>
-                    <div class="text-sm text-muted">${formatTimeHMS(l.startTime)} - ${formatTimeHMS(l.endTime)} • ${l.startTime.slice(0,10)}${l.note?' • '+escapeHtml(l.note):''}</div>
-                  </div>
-                  <div class="flex gap-2">
-                    <button class="btn-ghost" onclick="openEditLogModal('${l.id}')" title="Edit">✎</button>
-                    <button class="btn-ghost" onclick="state.waktu.logs=state.waktu.logs.filter(x=>x.id!=='${l.id}');saveState();renderCurrentPage();" title="Hapus">🗑</button>
-                  </div>
+                <div style="position:relative;">
+                  <button class="activity-tile ${run?'running':''}" style="background:${act.color};width:100%;" onclick="toggleActivityTracking('${act.id}')">
+                    <span class="activity-emoji">${act.emoji}</span>
+                    <span>${escapeHtml(act.name)}</span>
+                    <span class="activity-timer" data-act-timer="${act.id}">${run?'● '+formatDuration(elap):'Mulai'}</span>
+                  </button>
+                  <button type="button" onclick="event.stopPropagation();openEditActivityModal('${act.id}')" title="Edit Aktivitas" style="position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:6px;background:rgba(0,0,0,0.28);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;">✎</button>
                 </div>
               `;
             }).join('')}
@@ -1702,6 +1654,39 @@
         color: document.getElementById('newActColor').value
       });
       saveState(); closeModal(); renderCurrentPage(); showToast(`Aktivitas "${n}" ditambahkan.`);
+    }
+
+    function openEditActivityModal(id) {
+      const a = state.waktu.activities.find(x => x.id === id);
+      if (!a) return;
+      openModal('Edit Aktivitas', `
+        <div class="form-group"><label class="form-label">Nama Aktivitas</label><input id="edActName" class="input" value="${escapeHtml(a.name)}" /></div>
+        <div class="form-group"><label class="form-label">Pilih Emoji</label><input id="edActEmoji" class="input" value="${escapeHtml(a.emoji || '🎯')}" />${renderEmojiPicker('edActEmoji', a.emoji || '🎯')}</div>
+        <div class="form-group"><label class="form-label">Warna</label><input id="edActColor" type="color" class="input" value="${a.color || '#4f46e5'}" style="height:40px;padding:4px;" /></div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveEditActivity('${id}')">Simpan Perubahan</button>
+          <button class="btn btn-danger" onclick="deleteActivity('${id}')">🗑 Hapus</button>
+        </div>
+      `);
+    }
+
+    function saveEditActivity(id) {
+      const a = state.waktu.activities.find(x => x.id === id);
+      if (!a) return;
+      const n = document.getElementById('edActName').value.trim();
+      if (!n) return showToast('Nama aktivitas wajib diisi.');
+      const exists = state.waktu.activities.some(x => x.id !== id && x.name.trim().toLowerCase() === n.toLowerCase());
+      if (exists) return showToast(`Aktivitas "${n}" sudah ada! Gunakan nama lain.`);
+      a.name = n;
+      a.emoji = document.getElementById('edActEmoji').value || '🎯';
+      a.color = document.getElementById('edActColor').value || '#4f46e5';
+      saveState(); closeModal(); renderCurrentPage(); showToast(`Aktivitas "${n}" diperbarui.`);
+    }
+
+    function deleteActivity(id) {
+      state.waktu.running = state.waktu.running.filter(r => r.activityId !== id);
+      state.waktu.activities = state.waktu.activities.filter(x => x.id !== id);
+      saveState(); closeModal(); renderCurrentPage(); showToast('Aktivitas dihapus.');
     }
 
     function openManualLogModal() {
