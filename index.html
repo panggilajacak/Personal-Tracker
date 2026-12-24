@@ -1599,6 +1599,77 @@
             }).join('')}
           </div>
         </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 Laporan Total per Aktivitas</div>
+              <select class="select" style="width:auto;padding:5px 8px;" onchange="state.waktu.reportPeriod=this.value;saveState();renderCurrentPage();">
+                <option value="today" ${state.waktu.reportPeriod==='today'?'selected':''}>Hari Ini</option>
+                <option value="week" ${state.waktu.reportPeriod==='week'?'selected':''}>7 Hari Terakhir</option>
+                <option value="month" ${state.waktu.reportPeriod==='month'?'selected':''}>Bulan Ini</option>
+                <option value="year" ${state.waktu.reportPeriod==='year'?'selected':''}>Tahun Ini</option>
+                <option value="custom" ${state.waktu.reportPeriod==='custom'?'selected':''}>Periode Tertentu</option>
+              </select>
+            </div>
+            ${state.waktu.reportPeriod==='custom' ? `
+              <div class="flex gap-2 mb-3 flex-wrap">
+                <input type="date" class="input" style="flex:1;" value="${state.waktu.reportFrom||''}" onchange="state.waktu.reportFrom=this.value;saveState();renderCurrentPage();" />
+                <input type="date" class="input" style="flex:1;" value="${state.waktu.reportTo||''}" onchange="state.waktu.reportTo=this.value;saveState();renderCurrentPage();" />
+              </div>
+            ` : ''}
+            <div class="mb-3 text-sm font-bold">Total Tercatat: <span style="color:var(--primary);">${formatDuration(totalSec)}</span></div>
+            ${Object.keys(totals).length === 0 ? '<div class="empty-state">Belum ada data pada periode ini.</div>' : Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([id, sec]) => {
+              const act = id === 'untracked'
+                ? { name: 'Waktu Kosong', emoji: '⚪', color: '#94a3b8' }
+                : (state.waktu.activities.find(a => a.id === id) || { name: 'Aktivitas Terhapus', emoji: '⏱', color: '#64748b' });
+              const pctBar = Math.round((sec / maxTot) * 100);
+              const pctTot = totalSec > 0 ? Math.round((sec / totalSec) * 100) : 0;
+              return `
+                <div class="mb-3">
+                  <div class="flex justify-between text-sm mb-1">
+                    <span>${act.emoji} <strong>${escapeHtml(act.name)}</strong></span>
+                    <span>${formatDuration(sec)} <span class="text-muted">(${pctTot}%)</span></span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pctBar}%;background:${act.color};"></div></div>
+                </div>
+              `;
+            }).join('')}
+            <div class="tip-box"><strong>💡 Analisa & Tips:</strong> ${escapeHtml(tipText)}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🕒 Riwayat Log Terbaru</div>
+              <span class="pill">${filteredLogs.length} log</span>
+            </div>
+            ${filteredLogs.length === 0 ? '<div class="empty-state">Belum ada riwayat log pada periode ini.</div>' : `
+              <div style="max-height:420px;overflow-y:auto;">
+                ${filteredLogs.slice().reverse().slice(0, 50).map(l => {
+                  const act = l.activityId === 'untracked'
+                    ? { name: 'Waktu Kosong', emoji: '⚪', color: '#94a3b8' }
+                    : (state.waktu.activities.find(a => a.id === l.activityId) || { name: 'Aktivitas Terhapus', emoji: '⏱', color: '#64748b' });
+                  return `
+                    <div class="row-item">
+                      <div style="flex:1;min-width:0;">
+                        <div class="font-bold">${act.emoji} ${escapeHtml(act.name)}</div>
+                        <div class="text-sm text-muted">
+                          ${(l.startTime||'').slice(0,10)} • ${formatTimeHMS(l.startTime)} – ${formatTimeHMS(l.endTime)}
+                          ${l.note ? ` • <em>${escapeHtml(l.note)}</em>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="pill pill-primary">${formatDuration(l.durationSec || 0)}</span>
+                        <button class="btn-ghost" onclick="openEditLogModal('${l.id}')" title="Edit Log">✎</button>
+                        <button class="btn-ghost" onclick="state.waktu.logs=state.waktu.logs.filter(x=>x.id!=='${l.id}');saveState();renderCurrentPage();" title="Hapus Log">🗑</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
       `;
     }
 
