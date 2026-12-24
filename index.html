@@ -1565,6 +1565,7 @@
             <div class="flex gap-2 flex-wrap">
               <button class="btn btn-sm btn-primary" onclick="openAddActivityModal()">+ Aktivitas</button>
               <button class="btn btn-sm btn-secondary" onclick="openManualLogModal()">✎ Catat Manual</button>
+              <button class="btn btn-sm btn-danger" onclick="openResetTrackerModal()">↻ Reset Progress</button>
             </div>
           </div>
           <div class="flex gap-3 flex-wrap text-sm">
@@ -1758,6 +1759,26 @@
       state.waktu.running = state.waktu.running.filter(r => r.activityId !== id);
       state.waktu.activities = state.waktu.activities.filter(x => x.id !== id);
       saveState(); closeModal(); renderCurrentPage(); showToast('Aktivitas dihapus.');
+    }
+
+    function openResetTrackerModal() {
+      openModal('Konfirmasi Reset Time Tracker', `
+        <p class="text-muted mb-3">Yakin ingin mereset seluruh riwayat log dan menghentikan semua timer yang sedang berjalan di Time Tracker? Daftar aktivitas tidak akan dihapus.</p>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary" style="flex:1;" onclick="closeModal()">Batal</button>
+          <button class="btn btn-danger" style="flex:1;" onclick="confirmResetTracker()">Ya, Reset</button>
+        </div>
+      `);
+    }
+
+    function confirmResetTracker() {
+      state.waktu.logs = [];
+      state.waktu.running = [];
+      state.waktu.idleStartedAt = new Date().toISOString();
+      saveState();
+      closeModal();
+      renderCurrentPage();
+      showToast('Progress Time Tracker berhasil direset.', true);
     }
 
     function openManualLogModal() {
